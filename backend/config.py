@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     SMTP_PASSWORD: str = ""
     NOTIFY_EMAIL: str = ""
 
+    # Webhook
+    WEBHOOK_URL: str = ""  # 非空时，热度达标同时 POST 到该地址
+
     # App
     SECRET_KEY: str = "change-me-in-production"
     DATABASE_URL: str = "sqlite+aiosqlite:///./hot_monitor.db"

@@ -1,5 +1,6 @@
 import logging
 import aiosmtplib
+import httpx
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from backend.config import get_settings
@@ -80,6 +81,31 @@ async def send_notification_email(topic_data: dict) -> bool:
         return True
     except Exception as e:
         logger.error(f"邮件发送失败: {e}")
+        return False
+
+
+async def send_webhook(topic_data: dict) -> bool:
+    """把热点 POST 到 WEBHOOK_URL，返回是否成功"""
+    settings = get_settings()
+    if not settings.WEBHOOK_URL:
+        return False
+    payload = {
+        "title": topic_data.get("title", ""),
+        "summary": topic_data.get("summary", ""),
+        "url": topic_data.get("source_url", ""),
+        "source": topic_data.get("source_name", ""),
+        "heat_score": topic_data.get("heat_score", 0),
+        "tags": topic_data.get("tags", []),
+        "trigger_keyword": topic_data.get("trigger_keyword", ""),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(settings.WEBHOOK_URL, json=payload)
+            resp.raise_for_status()
+        logger.info(f"Webhook 推送成功: {payload['title'][:50]}")
+        return True
+    except Exception as e:
+        logger.error(f"Webhook 推送失败: {e}")
         return False
 
 

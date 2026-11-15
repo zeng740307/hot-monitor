@@ -13,7 +13,7 @@ from backend.services.crawler import (
     fetch_account_updates,
 )
 from backend.services.ai_analyzer import analyze_topic, check_keyword_relevance
-from backend.services.notifier import send_notification_email
+from backend.services.notifier import send_notification_email, send_webhook
 from sqlalchemy import select
 
 logger = logging.getLogger(__name__)
@@ -126,7 +126,9 @@ async def _notify_if_needed(topic: Topic, keyword_name: str = ""):
             "tags": topic.tags,
             "trigger_keyword": keyword_name,
         }
-        success = await send_notification_email(topic_data)
+        email_ok = await send_notification_email(topic_data)
+        webhook_ok = await send_webhook(topic_data)
+        success = email_ok or webhook_ok
         if success:
             try:
                 async with AsyncSessionLocal() as db:
