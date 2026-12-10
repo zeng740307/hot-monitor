@@ -33,3 +33,7 @@ Thumbs.db
 .vscode/settings.json
 *.swp
 *.swo
+
+# ── AI 工具工作副本 ─────────────────────────────────────────────
+# Claude Code 的 worktree 是完整仓库副本，不能进入版本库
+.claude/
